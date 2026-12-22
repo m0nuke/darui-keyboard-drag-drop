@@ -2,6 +2,8 @@
 
 **Keyboard-only drag & drop for Linux (Wayland).**
 
+![darui: pick files and drop them into a browser input without the mouse](docs/demo.gif)
+
 You are typing in a browser, a chat app or an AI assistant and want to attach a file. Press one key: a small terminal file picker opens, you choose the files, and they are dropped into the input you were typing in. No file dialog, no mouse, no dragging.
 
 ```fish
