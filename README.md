@@ -1,12 +1,29 @@
 # darui
 
 **Keyboard-only drag & drop for Linux (Wayland).**
-Stage files from your terminal or file manager, then drop them into any app — a browser upload box, a chat window, an editor — without touching the mouse.
+
+You are typing in a browser, a chat app or an AI assistant and want to attach a file. Press one key: a small terminal file picker opens, you choose the files, and they are dropped into the input you were typing in. No file dialog, no mouse, no dragging.
+
+```fish
+darui pick --drop      # bind this to a key (see Hyprland example)
+```
+
+Or stage files from a terminal / file manager first and drop them later:
 
 ```fish
 darui add ~/Pictures/shot.png      # stage a file
-darui drop                         # paste it into the focused window
+darui drop                         # drop it into the focused input
 ```
+
+Works with Hyprland, Sway and other wlroots compositors, any terminal (e.g. foot), and file managers like Yazi.
+
+## Use cases
+
+- Upload screenshots or photos to a website from the terminal.
+- Attach files or images to an AI chat (ChatGPT, Claude, Gemini) or a messenger.
+- Collect files across several folders, then send them in one go.
+- Send a clipboard screenshot as a file (`darui add --clip`).
+- Shrink, recompress, strip EXIF from or zip files on the way out, leaving the originals untouched.
 
 ## Features
 
@@ -33,6 +50,14 @@ darui drop                         # paste it into the focused window
 - Optional: `notify-send` for `--notify`, a **Nerd Font** in your terminal for picker icons
 
 ## Install
+
+Prebuilt binary (x86_64): download `darui-x86_64-linux` from [Releases](https://github.com/m0nuke/darui-keyboard-drag-drop/releases), then:
+
+```sh
+install -m 755 darui-x86_64-linux ~/.local/bin/darui
+```
+
+From source:
 
 ```sh
 git clone https://github.com/m0nuke/darui-keyboard-drag-drop
@@ -135,9 +160,34 @@ Environment variables:
 
 State lives in `~/.local/state/darui/` (`state.json`, `clips/` — the 20 newest clipboard images are kept).
 
+## How it compares
+
+| | darui | ripdrag / blobdrop | GUI file manager |
+|---|---|---|---|
+| Works without the mouse | yes | no (you drag the item) | mostly no |
+| Stage files first, drop later | yes | no | no |
+| Built-in TUI picker + history | yes | no | — |
+| Transform files before sending | yes | no | no |
+
+ripdrag and blobdrop open a small window you drag files out of with the mouse; darui stages files and moves the pointer and drops for you.
+
+## Drop modes in detail
+
+- `--at text` is **not** a real drag: it puts the files on the clipboard as `text/uri-list` and presses Ctrl+V. It works in browsers and most chat apps; apps that don't accept pasted files need `mouse` or `hint`.
+- `--at mouse` and `--at hint` do a **real Wayland drag & drop** (wl_data_device), so they work wherever dropping with the mouse works.
+
+## Permissions (/dev/uinput)
+
+darui presses keys (Ctrl+V) and moves or clicks the pointer through a virtual input device in `/dev/uinput`, and `--at hint` reads key presses from `/dev/input`. Both need membership in the `input` group. That group can read all keyboard input, so only add yourself if you are comfortable with that. darui itself sends no data anywhere and runs only when you call it (no daemon).
+
+## Limitations
+
+- Wayland only (no X11); `mouse` / `hint` need a compositor with wlr-layer-shell (not GNOME).
+- `mouse` / `hint`: the target window must be active.
+- Image transforms support png / jpg / webp.
+
 ## Notes
 
-- `--at mouse` / `--at hint`: the target window must be active (focus follows mouse helps).
 - `pick --drop` writes the drop's output to `/tmp/darui-drop.log`.
 - Clipboard writes use `--sensitive`, so history managers like cliphist skip them.
 
